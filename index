@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Corsa — Automotive Event Guide 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --white: #FFFFFF; --black: #0A0A0A; --gray: #8A8A8A;
+    --gray-light: #D8D8D8; --surface: #F5F3EE;
+    --f1-red: #E10600;
+    --serif: 'Playfair Display', Georgia, serif;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --nav-h: 64px;
+  }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body { background: var(--white); color: var(--black); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+.screen { display: none; opacity: 0; transform: translateY(8px); transition: opacity 0.32s ease, transform 0.32s ease; }
+.screen.active { display: block; opacity: 1; transform: translateY(0); }
+
+/* NAV */
+nav {
+position: sticky; top: 0; z-index: 100; background: var(–white);
+display: flex; align-items: center; justify-content: space-between;
+padding: 0 40px; height: var(–nav-h);
+border-bottom: 0.5px solid var(–gray-light);
+}
+.nav-logo { font-family: var(–serif); font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: -0.01em; cursor: pointer; }
+.nav-links { display: flex; gap: 0; list-style: none; }
+.nav-links li button {
+font-family: var(–mono); font-size: 11px; letter-spacing: 0.16em;
+text-transform: uppercase; color: var(–gray);
+transition: color 0.2s; padding: 8px 16px; border-bottom: 2px solid transparent;
+}
+.nav-links li button:hover { color: var(–black); }
+.nav-links li button.active { color: var(–black); border-bottom-color: var(–black); }
+.nav-right { font-family: var(–mono); font-size: 11px; letter-spacing: 0.14em; color: var(–gray); }
+
+/* LOADING STATE */
+.loading-bar {
+position: fixed; top: var(–nav-h); left: 0; width: 0%; height: 2px;
+background: var(–black); transition: width 0.4s ease; z-index: 200;
+}
+.loading-bar.active { width: 70%; }
+.loading-bar.done { width: 100%; opacity: 0; transition: width 0.2s ease, opacity 0.3s ease 0.2s; }
+
+.load-state {
+display: flex; align-items: center; justify-content: center;
+min-height: 200px; flex-direction: column; gap: 12px;
+}
+.load-dot { font-family: var(–mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(–gray); }
+.load-dot::after { content: ‘’; animation: dots 1.2s infinite; }
+@keyframes dots { 0%{content:’.’} 33%{content:’..’} 66%{content:’…’} 100%{content:’.’} }
+
+.error-state { padding: 40px; font-family: var(–mono); font-size: 11px; color: var(–gray); letter-spacing: 0.1em; }
+
+/* GRAIN */
+.grain { position: relative; }
+.grain::after {
+content: ‘’; position: absolute; inset: 0; pointer-events: none;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 200 200’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.85’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’ opacity=‘0.07’/%3E%3C/svg%3E”);
+mix-blend-mode: multiply;
+}
+
+/* ═══ HOME ═══ */
+.home-hero { padding: 52px 40px 0; }
+.home-eyebrow { font-family: var(–mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(–gray); margin-bottom: 16px; }
+.home-title { font-family: var(–serif); font-size: clamp(64px, 9.5vw, 118px); font-weight: 900; line-height: 0.87; letter-spacing: -0.025em; }
+.home-title em { font-style: italic; font-weight: 700; }
+.home-grid { display: grid; grid-template-columns: 1fr 1fr 320px; gap: 0; padding: 40px 40px 0; }
+.featured-card { grid-column: 1/3; padding-right: 32px; border-right: 0.5px solid var(–gray-light); cursor: pointer; }
+.featured-card:hover .card-img img { filter: grayscale(10%) contrast(1.12) brightness(0.97); }
+.card-img { position: relative; width: 100%; height: 280px; overflow: hidden; background: var(–surface); margin-bottom: 20px; }
+.card-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(58%) contrast(1.15) brightness(0.94); transition: filter 0.65s ease; }
+.card-badge { position: absolute; top: 16px; left: 16px; font-family: var(–mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; background: var(–white); color: var(–black); padding: 5px 10px; }
+.card-badge.f1 { background: var(–f1-red); color: var(–white); }
+.card-meta { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.card-date { font-family: var(–mono); font-size: 11px; letter-spacing: 0.1em; color: var(–gray); }
+.cta-link { font-family: var(–mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(–black); border-bottom: 1px solid var(–black); padding-bottom: 1px; transition: color 0.2s, border-color 0.2s; cursor: pointer; }
+.cta-link:hover { color: var(–gray); border-color: var(–gray); }
+.card-name { font-family: var(–serif); font-size: 30px; font-weight: 700; line-height: 1.08; margin-bottom: 10px; }
+.card-desc { font-family: var(–sans); font-size: 13px; line-height: 1.65; color: var(–gray); max-width: 480px; font-weight: 300; }
+.home-sidebar { grid-column: 3; grid-row: 1/3; padding-left: 32px; border-left: 0.5px solid var(–gray-light); }
+.sidebar-label { font-family: var(–mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(–gray); padding-bottom: 18px; border-bottom: 0.5px solid var(–gray-light); }
+.sidebar-item { padding: 16px 0; border-bottom: 0.5px solid var(–gray-light); cursor: pointer; }
+.sidebar-item:hover .sidebar-item-name { text-decoration: underline; text-underline-offset: 3px; }
+.sidebar-item-tag { font-family: var(–mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(–gray); margin-bottom: 4px; }
+.sidebar-item-tag.f1-tag { color: var(–f1-red); }
+.sidebar-item-name { font-family: var(–serif); font-size: 14px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+.sidebar-item-row { font-family: var(–mono); font-size: 10px; color: var(–gray); display: flex; justify-content: space-between; }
+.home-mini-row { grid-column: 1/3; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding-top: 32px; padding-right: 32px; border-top: 0.5px solid var(–gray-light); border-right: 0.5px solid var(–gray-light); margin-top: 32px; }
+.mini-card { padding: 0 24px 0 0; cursor: pointer; }
+.mini-card:last-child { padding: 0 0 0 24px; border-left: 0.5px solid var(–gray-light); }
+.mini-card:hover .mini-img img { filter: grayscale(20%) contrast(1.12); }
+.mini-img { width: 100%; height: 120px; overflow: hidden; background: var(–surface); margin-bottom: 12px; position: relative; }
+.mini-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(65%) contrast(1.1); transition: filter 0.5s; }
+.mini-tag { font-family: var(–mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(–gray); margin-bottom: 4px; }
+.mini-name { font-family: var(–serif); font-size: 15px; font-weight: 700; line-height: 1.18; margin-bottom: 4px; }
+.mini-date { font-family: var(–mono); font-size: 10px; color: var(–gray); }
+.museum-footer { padding: 26px 40px 30px; border-top: 0.5px solid var(–gray-light); margin-top: 32px; display: flex; gap: 0; align-items: flex-end; flex-wrap: wrap; }
+.museum-cell { padding-right: 28px; border-right: 0.5px solid var(–gray-light); margin-right: 28px; margin-bottom: 8px; }
+.museum-cell:last-of-type { border-right: none; margin-right: auto; }
+.museum-key { font-family: var(–mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(–gray); margin-bottom: 3px; }
+.museum-val { font-family: var(–sans); font-size: 13px; color: var(–black); }
+.museum-cta { font-family: var(–mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(–black); border-bottom: 1px solid var(–black); padding-bottom: 2px; cursor: pointer; transition: color 0.2s, border-color 0.2s; white-space: nowrap; }
+.museum-cta:hover { color: var(–gray); border-color: var(–gray); }
+
+/* ═══ BROWSE ═══ */
+.browse-header { padding: 44px 40px 32px; border-bottom: 0.5px solid var(–gray-light); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.browse-title { font-family: var(–serif); font-size: clamp(40px, 6vw, 72px); font-weight: 900; line-height: 0.9; letter-spacing: -0.02em; }
+.browse-title em { font-style: italic; }
+.browse-count { font-family: var(–mono); font-size: 11px; letter-spacing: 0.14em; color: var(–gray); white-space: nowrap; padding-bottom: 6px; }
+.filters-bar { display: flex; align-items: center; gap: 0; padding: 0 40px; border-bottom: 0.5px solid var(–gray-light); overflow-x: auto; flex-wrap: wrap; }
+.filter-group { display: flex; align-items: center; gap: 0; padding: 14px 0; border-right: 0.5px solid var(–gray-light); padding-right: 24px; margin-right: 24px; }
+.filter-group:last-child { border-right: none; }
+.filter-label { font-family: var(–mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(–gray); margin-right: 12px; white-space: nowrap; }
+.filter-btn { font-family: var(–mono); font-size: 11px; letter-spacing: 0.1em; color: var(–gray); padding: 5px 10px; border: 0.5px solid transparent; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.filter-btn:hover { color: var(–black); }
+.filter-btn.on { color: var(–black); border-color: var(–black); }
+.filter-btn.f1-on { color: var(–f1-red); border-color: var(–f1-red); }
+.event-list { padding: 0 40px 48px; }
+.event-row { display: grid; grid-template-columns: 140px 1fr 200px 100px; gap: 0; align-items: center; padding: 20px 0; border-bottom: 0.5px solid var(–gray-light); cursor: pointer; transition: background 0.12s; }
+.event-row:hover { background: var(–surface); margin: 0 -40px; padding-left: 40px; padding-right: 40px; }
+.event-row:hover .row-arrow { opacity: 1; }
+.row-thumb { width: 110px; height: 66px; overflow: hidden; background: var(–surface); flex-shrink: 0; }
+.row-thumb img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(60%) contrast(1.1); transition: filter 0.4s; }
+.event-row:hover .row-thumb img { filter: grayscale(20%) contrast(1.1); }
+.row-thumb.f1-thumb { background: #1a1a1a; display: flex; align-items: center; justify-content: center; }
+.f1-round-badge { font-family: var(–mono); font-size: 10px; letter-spacing: 0.1em; color: var(–f1-red); text-align: center; line-height: 1.4; }
+.row-info { padding: 0 28px; }
+.row-tag { font-family: var(–mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(–gray); margin-bottom: 4px; }
+.row-tag.f1-tag { color: var(–f1-red); }
+.row-name { font-family: var(–serif); font-size: 17px; font-weight: 700; line-height: 1.15; margin-bottom: 3px; }
+.row-location { font-family: var(–mono); font-size: 11px; color: var(–gray); }
+.row-date { font-family: var(–mono); font-size: 11px; letter-spacing: 0.06em; color: var(–black); }
+.row-arrow { font-family: var(–mono); font-size: 11px; color: var(–black); opacity: 0; transition: opacity 0.2s; text-align: right; }
+.sprint-pip { display: inline-block; font-family: var(–mono); font-size: 9px; letter-spacing: 0.1em; color: var(–f1-red); border: 0.5px solid var(–f1-red); padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
+.list-section-header { padding: 28px 0 12px; }
+.list-section-title { font-family: var(–mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(–gray); border-bottom: 0.5px solid var(–gray-light); padding-bottom: 12px; }
+
+/* ═══ DETAIL ═══ */
+.detail-back { padding: 20px 40px; border-bottom: 0.5px solid var(–gray-light); }
+.detail-back button { font-family: var(–mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(–gray); transition: color 0.2s; }
+.detail-back button:hover { color: var(–black); }
+.detail-hero { position: relative; width: 100%; height: clamp(240px, 38vw, 460px); overflow: hidden; background: var(–surface); }
+.detail-hero img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(40%) contrast(1.12) brightness(0.93); }
+.detail-hero.f1-hero { background: #0f0f0f; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+.f1-hero-round { font-family: var(–mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(–f1-red); }
+.f1-hero-name { font-family: var(–serif); font-size: clamp(36px, 6vw, 72px); font-weight: 900; font-style: italic; color: var(–white); text-align: center; letter-spacing: -0.02em; line-height: 1; }
+.f1-hero-circuit { font-family: var(–mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.detail-body { display: grid; grid-template-columns: 1fr 320px; gap: 0; padding: 48px 40px; }
+.detail-main { padding-right: 48px; border-right: 0.5px solid var(–gray-light); }
+.detail-tag { font-family: var(–mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(–gray); margin-bottom: 14px; }
+.detail-tag.f1-tag { color: var(–f1-red); }
+.detail-title { font-family: var(–serif); font-size: clamp(32px, 5vw, 60px); font-weight: 900; line-height: 0.93; letter-spacing: -0.02em; margin-bottom: 24px; }
+.detail-divider { width: 40px; height: 0.5px; background: var(–black); margin-bottom: 24px; }
+.detail-desc { font-family: var(–sans); font-size: 15px; line-height: 1.75; color: #444; font-weight: 300; margin-bottom: 36px; max-width: 560px; }
+.detail-desc p + p { margin-top: 16px; }
+.detail-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 0.5px solid var(–gray-light); }
+.spec-cell { padding: 18px 0; border-bottom: 0.5px solid var(–gray-light); padding-right: 24px; }
+.spec-cell:nth-child(even) { padding-left: 24px; padding-right: 0; border-left: 0.5px solid var(–gray-light); }
+.spec-key { font-family: var(–mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(–gray); margin-bottom: 3px; }
+.spec-val { font-family: var(–sans); font-size: 14px; color: var(–black); }
+.detail-sidebar { padding-left: 36px; }
+.detail-action { margin-bottom: 28px; padding-bottom: 28px; border-bottom: 0.5px solid var(–gray-light); }
+.btn-primary { width: 100%; padding: 14px; font-family: var(–mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; background: var(–black); color: var(–white); cursor: pointer; transition: background 0.2s; border: none; }
+.btn-primary:hover { background: #333; }
+.btn-primary.f1-btn { background: var(–f1-red); }
+.btn-primary.f1-btn:hover { background: #c00400; }
+.btn-secondary { width: 100%; padding: 13px; font-family: var(–mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; background: var(–white); color: var(–black); border: 0.5px solid var(–black); cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+.btn-secondary:hover { background: var(–surface); }
+.detail-info-block { margin-bottom: 24px; }
+.detail-info-label { font-family: var(–mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(–gray); margin-bottom: 6px; }
+.detail-info-value { font-family: var(–sans); font-size: 13px; line-height: 1.5; color: var(–black); }
+.map-placeholder { width: 100%; height: 150px; background: var(–surface); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; position: relative; overflow: hidden; }
+.map-placeholder-label { position: absolute; font-family: var(–mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(–gray); bottom: 12px; left: 0; right: 0; text-align: center; }
+.f1-standings-strip { background: #0f0f0f; padding: 20px 24px; margin-bottom: 24px; }
+.f1-standings-title { font-family: var(–mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(–f1-red); margin-bottom: 14px; }
+.f1-standing-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+.f1-standing-row:last-child { border-bottom: none; }
+.f1-pos { font-family: var(–mono); font-size: 11px; color: rgba(255,255,255,0.35); width: 16px; flex-shrink: 0; }
+.f1-driver { font-family: var(–sans); font-size: 12px; color: var(–white); flex: 1; }
+.f1-team { font-family: var(–mono); font-size: 10px; color: rgba(255,255,255,0.4); }
+.f1-pts { font-family: var(–mono); font-size: 11px; color: var(–white); }
+
+/* Live data badge */
+.live-badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(–mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(–gray); }
+.live-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fadeUp 0.42s ease both; }
+.fade-up-1 { animation: fadeUp 0.42s 0.06s ease both; }
+.fade-up-2 { animation: fadeUp 0.42s 0.12s ease both; }
+
+@media (max-width: 960px) {
+nav { padding: 0 20px; }
+.home-grid, .detail-body { grid-template-columns: 1fr; }
+.featured-card { grid-column: 1; padding-right: 0; border-right: none; }
+.home-sidebar { grid-column: 1; border-left: none; padding-left: 0; border-top: 0.5px solid var(–gray-light); padding-top: 24px; margin-top: 24px; }
+.home-mini-row { grid-column: 1; padding-right: 0; border-right: none; }
+.home-hero, .home-grid, .event-list, .detail-body, .browse-header, .detail-back, .museum-footer { padding-left: 20px; padding-right: 20px; }
+.event-row { grid-template-columns: 90px 1fr; }
+.row-date, .row-arrow { display: none; }
+.detail-main { padding-right: 0; border-right: none; margin-bottom: 32px; }
+.detail-sidebar { padding-left: 0; border-top: 0.5px solid var(–gray-light); padding-top: 32px; }
+.filters-bar { padding: 0 20px; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="loading-bar" id="loading-bar"></div>
+
+<nav>
+  <span class="nav-logo" onclick="showScreen('home')">Corsa</span>
+  <ul class="nav-links">
+    <li><button id="nav-home" onclick="showScreen('home')" class="active">Home</button></li>
+    <li><button id="nav-browse" onclick="showScreen('browse')">Events</button></li>
+    <li><button id="nav-f1" onclick="showScreen('browse'); setFilter('type','F1')">F1 2026</button></li>
+  </ul>
+  <span class="nav-right" id="nav-right">Season 2026</span>
+</nav>
+
+<!-- HOME -->
+
+<div id="screen-home" class="screen active">
+  <header class="home-hero fade-up">
+    <p class="home-eyebrow">European Automotive Calendar</p>
+    <h1 class="home-title">The<br><em>Season</em><br>Guide.</h1>
+  </header>
+  <section class="home-grid fade-up-1">
+    <article class="featured-card grain" id="featured-card">
+      <div class="card-img grain">
+        <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1000&q=80" alt="Featured event" />
+        <span class="card-badge" id="featured-badge">Featured</span>
+      </div>
+      <div class="card-meta">
+        <span class="card-date" id="featured-date">Loading…</span>
+        <span class="cta-link" id="featured-cta">→ View</span>
+      </div>
+      <h2 class="card-name" id="featured-name">Loading events…</h2>
+      <p class="card-desc" id="featured-desc">Fetching live data from your Google Sheet.</p>
+    </article>
+    <aside class="home-sidebar">
+      <p class="sidebar-label">Upcoming</p>
+      <div id="sidebar-list"><div class="load-state"><span class="load-dot">Loading</span></div></div>
+    </aside>
+    <div class="home-mini-row">
+      <article class="mini-card" id="mini-0">
+        <div class="mini-img grain"><img id="mini-img-0" src="https://images.unsplash.com/photo-1567808291548-fc3ee04dbcf0?w=600&q=80" alt="" /></div>
+        <p class="mini-tag" id="mini-tag-0">—</p>
+        <p class="mini-name" id="mini-name-0">—</p>
+        <p class="mini-date" id="mini-date-0">—</p>
+      </article>
+      <article class="mini-card" id="mini-1">
+        <div class="mini-img grain"><img id="mini-img-1" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&q=80" alt="" /></div>
+        <p class="mini-tag" id="mini-tag-1">—</p>
+        <p class="mini-name" id="mini-name-1">—</p>
+        <p class="mini-date" id="mini-date-1">—</p>
+      </article>
+    </div>
+  </section>
+  <footer class="museum-footer fade-up-2">
+    <div class="museum-cell"><p class="museum-key">Season</p><p class="museum-val">2026</p></div>
+    <div class="museum-cell"><p class="museum-key">Events</p><p class="museum-val" id="footer-count">—</p></div>
+    <div class="museum-cell"><p class="museum-key">Source</p><p class="museum-val"><span class="live-badge"><span class="live-dot"></span>Live Google Sheet</span></p></div>
+    <div class="museum-cell"><p class="museum-key">Coverage</p><p class="museum-val">Europe · Americas · Asia</p></div>
+    <span class="museum-cta" onclick="showScreen('browse')">→ Full Calendar</span>
+  </footer>
+</div>
+
+<!-- BROWSE -->
+
+<div id="screen-browse" class="screen">
+  <div class="browse-header">
+    <div><h1 class="browse-title">All<br><em>Events</em></h1></div>
+    <span class="browse-count" id="browse-count">Loading…</span>
+  </div>
+  <div class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Category</span>
+      <button class="filter-btn on" data-filter-type="all" onclick="setFilter('type','all')">All</button>
+      <button class="filter-btn" data-filter-type="F1" onclick="setFilter('type','F1')">F1 2026</button>
+      <button class="filter-btn" data-filter-type="Motorsport" onclick="setFilter('type','Motorsport')">Motorsport</button>
+      <button class="filter-btn" data-filter-type="Concours" onclick="setFilter('type','Concours')">Concours</button>
+      <button class="filter-btn" data-filter-type="Rallies" onclick="setFilter('type','Rallies')">Rallies</button>
+      <button class="filter-btn" data-filter-type="Track Days" onclick="setFilter('type','Track Days')">Track Days</button>
+      <button class="filter-btn" data-filter-type="Ice Driving" onclick="setFilter('type','Ice Driving')">Ice</button>
+      <button class="filter-btn" data-filter-type="Cars & Coffee" onclick="setFilter('type','Cars & Coffee')">Cars & Coffee</button>
+    </div>
+    <div class="filter-group" id="month-filters">
+      <span class="filter-label">Month</span>
+      <button class="filter-btn on" data-filter-month="all" onclick="setFilter('month','all')">All</button>
+    </div>
+  </div>
+  <div class="event-list" id="event-list"><div class="load-state"><span class="load-dot">Loading</span></div></div>
+</div>
+
+<!-- DETAIL -->
+
+<div id="screen-detail" class="screen">
+  <div class="detail-back"><button onclick="goBack()">← Back</button></div>
+  <div id="detail-hero-wrap"></div>
+  <div class="detail-body">
+    <div class="detail-main">
+      <p class="detail-tag" id="detail-tag"></p>
+      <h1 class="detail-title" id="detail-title"></h1>
+      <div class="detail-divider"></div>
+      <div class="detail-desc" id="detail-desc"></div>
+      <div class="detail-specs" id="detail-specs"></div>
+    </div>
+    <div class="detail-sidebar" id="detail-sidebar"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// LIVE DATA — Google Apps Script endpoint
+// ═══════════════════════════════════════════════
+const SHEET_API = "https://script.google.com/macros/s/AKfycbxSE8sF58lGQHoPnT73dd2mykHFfUpE8o53kvy98qQkafIxy_lDr-s2g4a12YEa7SSP/exec";
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+// Image pool — assigned by category
+const IMAGES = {
+  "Motorsport":    ["https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1200&q=80","https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=1200&q=80","https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=80"],
+  "Concours":      ["https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1200&q=80","https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1200&q=80","https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=80"],
+  "Rallies":       ["https://images.unsplash.com/photo-1567808291548-fc3ee04dbcf0?w=1200&q=80","https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1200&q=80"],
+  "Track Days":    ["https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=80","https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200&q=80"],
+  "Ice Driving":   ["https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200&q=80"],
+  "Cars & Coffee": ["https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1200&q=80"],
+  "default":       ["https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200&q=80"]
+};
+
+function getImage(category, idx) {
+  const pool = IMAGES[category] || IMAGES["default"];
+  return pool[idx % pool.length];
+}
+
+function extractMonth(dateStr) {
+  if (!dateStr) return "";
+  const s = String(dateStr);
+  for (const m of MONTHS) { if (s.includes(m)) return m; }
+  // Try numeric month
+  const match = s.match(/(\d{1,2})[\/\-](\d{4})/);
+  if (match) return MONTHS[parseInt(match[1]) - 1] || "";
+  return "";
+}
+
+function isF1(ev) {
+  return ev.name && ev.name.includes("(F1");
+}
+
+function f1Round(name) {
+  const m = name && name.match(/R(\d+)/);
+  return m ? "R" + m[1] : "";
+}
+
+function f1Month(dateStr) {
+  return extractMonth(dateStr);
+}
+
+function parseEvents(rows) {
+  return rows
+    .filter(r => r["Event Name"] && String(r["Event Name"]).trim())
+    .map((r, i) => {
+      const name = String(r["Event Name"] || "").trim();
+      const date = String(r["Date"] || "").trim();
+      const venue = String(r["Venue/Location"] || "").trim();
+      const city = String(r["City, Country"] || "").trim();
+      const category = String(r["Category"] || "").trim();
+      const f1 = isF1({ name });
+      const month = extractMonth(date);
+      const img = getImage(category, i);
+      const thumb = img.replace("w=1200", "w=400");
+
+      // Sort key: try to parse first number in date string as day, use month index
+      const monthIdx = MONTHS.indexOf(month);
+      const dayMatch = date.match(/\d+/);
+      const day = dayMatch ? parseInt(dayMatch[0]) : 1;
+      const sortKey = `2026-${String(monthIdx + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+
+      return {
+        id: i,
+        type: f1 ? "F1" : category,
+        month,
+        sortKey,
+        name,
+        nameHtml: name,
+        location: city,
+        locationShort: city,
+        dates: date,
+        tag: f1 ? "Formula 1" : category,
+        venue,
+        img,
+        thumb,
+        desc: `<p>${name} takes place at ${venue || city}${city ? ", " + city : ""}.</p>`,
+        specs: [
+          { key: "Venue", val: venue || "—" },
+          { key: "Location", val: city || "—" },
+          { key: "Dates", val: date || "—" },
+          { key: "Category", val: category || "—" }
+        ],
+        f1Round: f1Round(name),
+        sprint: name.includes("Sprint"),
+      };
+    })
+    .sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+}
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let currentScreen = "home";
+let prevScreen = "home";
+let activeFilters = { type: "all", month: "all" };
+let events = [];
+let dataLoaded = false;
+
+// ═══════════════════════════════════════
+// INIT — fetch from sheet
+// ═══════════════════════════════════════
+async function init() {
+  const bar = document.getElementById("loading-bar");
+  bar.classList.add("active");
+
+  try {
+    const res = await fetch(SHEET_API);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const rows = await res.json();
+    events = parseEvents(rows);
+    dataLoaded = true;
+
+    bar.classList.remove("active");
+    bar.classList.add("done");
+
+    // Update nav right
+    document.getElementById("nav-right").innerHTML =
+      `<span class="live-badge"><span class="live-dot"></span>${events.length} events · Live</span>`;
+
+    renderHome();
+    renderSidebar();
+    renderEventList();
+    buildMonthFilters();
+
+  } catch(err) {
+    bar.classList.remove("active");
+    console.error("Sheet fetch error:", err);
+    document.getElementById("featured-name").textContent = "Could not load sheet";
+    document.getElementById("featured-desc").textContent = "Check that the Apps Script is deployed with 'Anyone' access.";
+    document.getElementById("sidebar-list").innerHTML = `<div class="error-state">Error loading data — ${err.message}</div>`;
+    document.getElementById("event-list").innerHTML = `<div class="error-state">Sheet connection failed.<br>Verify deployment URL and permissions.</div>`;
+  }
+}
+
+// ═══════════════════════════════════════
+// HOME RENDER
+// ═══════════════════════════════════════
+function renderHome() {
+  if (!events.length) return;
+
+  // Featured = first upcoming non-F1 event, or first event overall
+  const today = new Date().toISOString().slice(0, 10);
+  const featured = events.find(e => e.type !== "F1" && e.sortKey >= today) || events[0];
+
+  const fc = document.getElementById("featured-card");
+  fc.onclick = () => showDetail(featured.id);
+  document.getElementById("featured-badge").textContent = featured.type === "F1" ? "F1" : "Featured";
+  document.getElementById("featured-badge").className = "card-badge" + (featured.type === "F1" ? " f1" : "");
+  document.getElementById("featured-date").textContent = featured.dates + " / " + featured.locationShort;
+  document.getElementById("featured-cta").onclick = (e) => { e.stopPropagation(); showDetail(featured.id); };
+  document.getElementById("featured-name").innerHTML = featured.name;
+  document.getElementById("featured-desc").textContent = featured.venue ? featured.venue + " · " + featured.location : featured.location;
+  fc.querySelector(".card-img img").src = featured.img;
+
+  // Mini cards — next 2 upcoming non-featured
+  const minis = events.filter(e => e.id !== featured.id).slice(0, 6);
+  const m0 = minis[0], m1 = minis[3] || minis[1];
+  if (m0) {
+    document.getElementById("mini-0").onclick = () => showDetail(m0.id);
+    document.getElementById("mini-img-0").src = m0.thumb;
+    document.getElementById("mini-tag-0").textContent = m0.tag;
+    document.getElementById("mini-name-0").textContent = m0.name;
+    document.getElementById("mini-date-0").textContent = m0.dates + " · " + m0.locationShort;
+  }
+  if (m1) {
+    document.getElementById("mini-1").onclick = () => showDetail(m1.id);
+    document.getElementById("mini-img-1").src = m1.thumb;
+    document.getElementById("mini-tag-1").textContent = m1.tag;
+    document.getElementById("mini-name-1").textContent = m1.name;
+    document.getElementById("mini-date-1").textContent = m1.dates + " · " + m1.locationShort;
+  }
+
+  document.getElementById("footer-count").textContent = events.length + " events";
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════
+function renderSidebar() {
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = events.filter(e => e.sortKey >= today).slice(0, 9);
+  document.getElementById("sidebar-list").innerHTML = upcoming.map(ev => `
+    <div class="sidebar-item" onclick="showDetail(${ev.id})">
+      <p class="sidebar-item-tag ${ev.type === 'F1' ? 'f1-tag' : ''}">${ev.tag}</p>
+      <p class="sidebar-item-name">${ev.name}</p>
+      <div class="sidebar-item-row">
+        <span>${ev.dates.split("–")[0].trim().substring(0,10)} · ${ev.locationShort}</span>
+        <span>→</span>
+      </div>
+    </div>`).join("");
+}
+
+// ═══════════════════════════════════════
+// MONTH FILTER BUILD
+// ═══════════════════════════════════════
+function buildMonthFilters() {
+  const months = [...new Set(events.map(e => e.month).filter(Boolean))];
+  const ordered = MONTHS.filter(m => months.includes(m));
+  const container = document.getElementById("month-filters");
+  const existing = container.innerHTML;
+  container.innerHTML = existing + ordered.map(m =>
+    `<button class="filter-btn" data-filter-month="${m}" onclick="setFilter('month','${m}')">${m}</button>`
+  ).join("");
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showScreen(id) {
+  const cur = document.getElementById("screen-" + currentScreen);
+  const nxt = document.getElementById("screen-" + id);
+  if (cur === nxt) return;
+  cur.classList.remove("active");
+  setTimeout(() => {
+    prevScreen = currentScreen;
+    currentScreen = id;
+    nxt.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 80);
+  document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
+  const nb = document.getElementById("nav-" + id);
+  if (nb) nb.classList.add("active");
+}
+
+function showDetail(id) {
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  const isF1 = ev.type === "F1";
+
+  // Hero
+  const heroWrap = document.getElementById("detail-hero-wrap");
+  if (isF1) {
+    heroWrap.innerHTML = `<div class="detail-hero f1-hero">
+      <p class="f1-hero-round">Formula 1 · ${ev.f1Round} · 2026</p>
+      <h2 class="f1-hero-name">${ev.name.replace(/\(F1.*\)/,"").trim()}</h2>
+      <p class="f1-hero-circuit">${ev.venue}</p>
+    </div>`;
+  } else {
+    heroWrap.innerHTML = `<div class="detail-hero grain"><img src="${ev.img}" alt="${ev.name}" /></div>`;
+  }
+
+  const tagEl = document.getElementById("detail-tag");
+  tagEl.textContent = ev.tag + (ev.sprint ? " · Sprint" : "");
+  tagEl.className = "detail-tag" + (isF1 ? " f1-tag" : "");
+  document.getElementById("detail-title").textContent = ev.name.replace(/\(F1.*\)/,"").trim();
+  document.getElementById("detail-desc").innerHTML = ev.desc;
+  document.getElementById("detail-specs").innerHTML = ev.specs.map(s =>
+    `<div class="spec-cell"><p class="spec-key">${s.key}</p><p class="spec-val">${s.val}</p></div>`
+  ).join("");
+
+  // Sidebar
+  const sb = document.getElementById("detail-sidebar");
+  if (isF1) {
+    sb.innerHTML = `
+      <div class="f1-standings-strip">
+        <p class="f1-standings-title">Drivers' Championship — after R3</p>
+        ${[{p:1,d:"A. Antonelli",t:"Mercedes",pts:52},{p:2,d:"G. Russell",t:"Mercedes",pts:44},{p:3,d:"C. Leclerc",t:"Ferrari",pts:30},{p:4,d:"O. Piastri",t:"McLaren",pts:24},{p:5,d:"L. Norris",t:"McLaren",pts:20}]
+          .map(s=>`<div class="f1-standing-row"><span class="f1-pos">${s.p}</span><span class="f1-driver">${s.d}</span><span class="f1-team">${s.t}</span><span class="f1-pts">${s.pts}</span></div>`).join("")}
+      </div>
+      <div class="detail-action">
+        <div style="font-family:var(--mono);font-size:10px;letter-spacing:0.14em;color:var(--gray);margin-bottom:4px">From</div>
+        <div style="font-family:var(--serif);font-size:28px;font-weight:700;margin-bottom:4px">£ 180</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--gray);margin-bottom:18px">Grandstand · varies by venue</div>
+        <button class="btn-primary f1-btn" onclick="alert('Connect ticketing API here')">→ Race Tickets</button>
+        <button class="btn-secondary">Save Race</button>
+      </div>
+      <div class="detail-info-block"><p class="detail-info-label">Circuit</p><p class="detail-info-value">${ev.venue}</p></div>
+      <div class="detail-info-block"><p class="detail-info-label">Location</p><p class="detail-info-value">${ev.location}</p></div>
+      <div class="detail-info-block"><p class="detail-info-label">Dates</p><p class="detail-info-value">${ev.dates}</p></div>`;
+  } else {
+    sb.innerHTML = `
+      <div class="detail-action">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--gray);margin-bottom:18px;letter-spacing:0.1em;text-transform:uppercase">Tickets & Info</div>
+        <button class="btn-primary" onclick="alert('Connect ticketing API here')">→ View Tickets</button>
+        <button class="btn-secondary">Save Event</button>
+      </div>
+      <div class="map-placeholder">
+        <svg width="64" height="64" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="34" r="14" stroke="#0A0A0A" stroke-width="1.5"/><circle cx="40" cy="34" r="4" fill="#0A0A0A"/><path d="M40 48 C40 48 26 60 26 68" stroke="#0A0A0A" stroke-width="1.5"/><path d="M40 48 C40 48 54 60 54 68" stroke="#0A0A0A" stroke-width="1.5"/></svg>
+        <span class="map-placeholder-label">${ev.locationShort}</span>
+      </div>
+      <div class="detail-info-block"><p class="detail-info-label">Venue</p><p class="detail-info-value">${ev.venue || "—"}</p></div>
+      <div class="detail-info-block"><p class="detail-info-label">Location</p><p class="detail-info-value">${ev.location}</p></div>
+      <div class="detail-info-block"><p class="detail-info-label">Dates</p><p class="detail-info-value">${ev.dates}</p></div>
+      <div class="detail-info-block"><p class="detail-info-label">Contact</p><p class="detail-info-value" style="color:var(--gray);font-family:var(--mono);font-size:11px">info@corsa.guide</p></div>`;
+  }
+
+  showScreen("detail");
+}
+
+function goBack() { showScreen(prevScreen === "detail" ? "browse" : prevScreen); }
+
+// ═══════════════════════════════════════
+// BROWSE / FILTER
+// ═══════════════════════════════════════
+function setFilter(dim, value) {
+  activeFilters[dim] = value;
+  document.querySelectorAll("[data-filter-type]").forEach(b => b.classList.remove("on","f1-on"));
+  document.querySelectorAll("[data-filter-month]").forEach(b => b.classList.remove("on","f1-on"));
+  const btn = document.querySelector(`[data-filter-${dim}="${value}"]`);
+  if (btn) btn.classList.add(value === "F1" ? "f1-on" : "on");
+  if (dim === "type") {
+    const ab = document.querySelector('[data-filter-month="all"]');
+    if (ab) ab.classList.add("on");
+    activeFilters.month = "all";
+  }
+  renderEventList();
+  document.querySelectorAll(".nav-links button").forEach(b => b.classList.remove("active"));
+  document.getElementById("nav-browse").classList.add("active");
+}
+
+function renderEventList() {
+  if (!dataLoaded) return;
+  const filtered = events.filter(ev => {
+    const typeOk = activeFilters.type === "all" || ev.type === activeFilters.type;
+    const monthOk = activeFilters.month === "all" || ev.month === activeFilters.month;
+    return typeOk && monthOk;
+  });
+
+  document.getElementById("browse-count").textContent = filtered.length + " event" + (filtered.length !== 1 ? "s" : "");
+
+  const showSections = activeFilters.type === "all" && activeFilters.month === "all";
+  const list = document.getElementById("event-list");
+
+  if (showSections) {
+    const f1evs = filtered.filter(e => e.type === "F1");
+    const other = filtered.filter(e => e.type !== "F1");
+    list.innerHTML =
+      `<div class="list-section-header"><p class="list-section-title">Curated & Motorsport Events</p></div>` +
+      other.map(renderRow).join("") +
+      (f1evs.length ? `<div class="list-section-header" style="margin-top:16px"><p class="list-section-title">Formula 1 · 2026 World Championship</p></div>` + f1evs.map(renderRow).join("") : "");
+  } else {
+    list.innerHTML = filtered.map(renderRow).join("");
+  }
+}
+
+function renderRow(ev) {
+  const isF1 = ev.type === "F1";
+  const thumb = isF1
+    ? `<div class="row-thumb f1-thumb"><div class="f1-round-badge">${ev.f1Round || "F1"}<br>${ev.month}</div></div>`
+    : `<div class="row-thumb grain"><img src="${ev.thumb}" alt="${ev.name}" loading="lazy"/></div>`;
+  const sprint = ev.sprint ? `<span class="sprint-pip">Sprint</span>` : "";
+  return `<div class="event-row" onclick="showDetail(${ev.id})">
+    ${thumb}
+    <div class="row-info">
+      <p class="row-tag ${isF1 ? "f1-tag" : ""}">${ev.tag}${sprint}</p>
+      <p class="row-name">${ev.name}</p>
+      <p class="row-location">${ev.locationShort}</p>
+    </div>
+    <div class="row-date">${ev.dates}</div>
+    <div class="row-arrow">→ View</div>
+  </div>`;
+}
+
+init();
+</script>
+
+</body>
+</html>
